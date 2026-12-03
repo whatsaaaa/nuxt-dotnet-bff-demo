@@ -1,0 +1,29 @@
+.DS_Store
+Thumbs.db
+*.log
+*.local
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Node and Nuxt
+node_modules
+.nuxt
+.output
+.data
+.nitro
+.cache
+dist
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.DotSettings.user
