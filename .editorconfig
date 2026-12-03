@@ -11,3 +11,7 @@ trim_trailing_whitespace = true
 # Two trailing spaces are a line break in Markdown
 [*.md]
 trim_trailing_whitespace = false
+
+# The .NET convention
+[*.cs]
+indent_size = 4
