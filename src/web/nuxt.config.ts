@@ -18,5 +18,6 @@ export default defineNuxtConfig({
       postLogoutRedirectUri: '',
       scope: '',
     },
+    sessionMaxAge: 36000
   },
 })

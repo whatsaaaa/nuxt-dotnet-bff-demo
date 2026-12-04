@@ -95,18 +95,18 @@ Write the BFF by hand, stage by stage. Each item is a step or a point to get rig
 The Nuxt server is the OAuth client, using [`openid-client`](https://github.com/panva/openid-client),
 with one discovery call per process.
 
-- [ ] `GET /auth/login`: keep `returnTo` only if it is a same-origin path, else use `/`.
-- [ ] Generate a PKCE verifier and a `state`. Store both with `returnTo` under a random attempt id
+- [X] `GET /auth/login`: keep `returnTo` only if it is a same-origin path, else use `/`.
+- [X] Generate a PKCE verifier and a `state`. Store both with `returnTo` under a random attempt id
       for ten minutes.
-- [ ] Put that id in a `__Host-login` cookie: HttpOnly, Secure, `SameSite=Lax`.
-- [ ] Redirect to the authorization endpoint with the registered `redirect_uri`, the scopes, `state`
+- [X] Put that id in a `__Host-login` cookie: HttpOnly, Secure, `SameSite=Lax`.
+- [X] Redirect to the authorization endpoint with the registered `redirect_uri`, the scopes, `state`
       and the S256 challenge.
-- [ ] `GET /auth/callback`: load the attempt by the cookie, then delete both, so it is single use.
-- [ ] Exchange the code with the client secret and the verifier. The library rejects a `state`
+- [X] `GET /auth/callback`: load the attempt by the cookie, then delete both, so it is single use.
+- [X] Exchange the code with the client secret and the verifier. The library rejects a `state`
       mismatch.
-- [ ] Create the session under a new random id with the tokens and the access token's expiry, set
+- [X] Create the session under a new random id with the tokens and the access token's expiry, set
       the session cookie, and redirect to `returnTo`.
-- [ ] The login cookie needs Lax: Strict withholds it on the redirect back from the provider.
+- [X] The login cookie needs Lax: Strict withholds it on the redirect back from the provider.
 - [ ] Never reuse a pre-login session id (session fixation).
 - [ ] Behind a reverse proxy, build the callback URL from the configured public redirect URI, not
       from the internal request URL.
