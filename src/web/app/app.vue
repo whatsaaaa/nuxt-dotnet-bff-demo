@@ -3,6 +3,14 @@ useHead({
   title: 'Nuxt BFF demo',
   htmlAttrs: { lang: 'en' },
 })
+
+try {
+  await $fetch('/api/v1/hello', {
+    headers: { 'csrf-protection': '1' },
+  })
+} catch (err) {
+  console.error(err)
+}
 </script>
 
 <template>
