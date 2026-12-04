@@ -4,13 +4,7 @@ useHead({
   htmlAttrs: { lang: 'en' },
 })
 
-try {
-  await $fetch('/api/v1/hello', {
-    headers: { 'csrf-protection': '1' },
-  })
-} catch (err) {
-  console.error(err)
-}
+await useApi('/api/v1/hello')
 </script>
 
 <template>

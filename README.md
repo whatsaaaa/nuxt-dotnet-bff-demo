@@ -151,9 +151,9 @@ The cookie holds an id; the tokens stay server-side.
 
 ### 5. CSRF and SSR
 
-- [ ] Require a custom header on every `/api/**` call and check it in a Nitro middleware. SameSite
+- [X] Require a custom header on every `/api/**` call and check it in a Nitro middleware. SameSite
       alone is not enough when a hostile app can sit on a sibling subdomain.
-- [ ] Use Lax where RFC 10017 prefers Strict: with SSR, Strict renders every arrival from an
+- [X] Use Lax where RFC 10017 prefers Strict: with SSR, Strict renders every arrival from an
       external link as logged out.
 - [ ] During SSR the session cookie reaches the proxy route only through `useFetch` or
       `useRequestFetch`; a bare `$fetch` does not forward it.
