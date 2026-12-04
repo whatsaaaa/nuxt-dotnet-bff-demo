@@ -4,13 +4,13 @@ useHead({
   htmlAttrs: { lang: 'en' },
 })
 
-await useApi('/api/v1/hello')
+const { data: hello } = await useApi('/api/v1/hello')
 </script>
 
 <template>
   <main>
     <NuxtRouteAnnouncer />
-    <h1>Nuxt BFF demo</h1>
+    <h1>Nuxt BFF demo - {{ hello.message }}</h1>
     <p>
       A Backend-for-Frontend: this Nuxt server will sign you in with Keycloak, keep your tokens
       server-side and call the .NET API on your behalf. Your browser only ever holds a session
