@@ -157,7 +157,7 @@ The cookie holds an id; the tokens stay server-side.
       external link as logged out.
 - [X] During SSR the session cookie reaches the proxy route only through `useFetch` or
       `useRequestFetch`; a bare `$fetch` does not forward it.
-- [ ] Build one `$api` wrapper on `useRequestFetch` that also adds the CSRF header, and use no raw
+- [X] Build one `$api` wrapper on `useRequestFetch` that also adds the CSRF header, and use no raw
       `$fetch` for API calls.
 
 ### 6. The API trusts nothing
