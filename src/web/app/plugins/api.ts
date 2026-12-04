@@ -12,18 +12,18 @@ export default defineNuxtPlugin((nuxtApp) => {
     const forwardedFor = [page['x-forwarded-for'], address].filter(Boolean).join(', ')
 
     if (forwardedFor) headers['x-forwarded-for'] = forwardedFor
-
-    const api = $fetch.create({
-      headers,
-      async onResponseError({ response }) {
-        if (response.status !== 401 || response.headers.has('www-authenticate')) return
-
-        const returnTo = encodeURIComponent(router.currentRoute.value.fullPath)
-
-        await nuxtApp.runWithContext(() => navigateTo(`/auth/login?returnTo=${returnTo}`, { external: true }))
-      }
-    })
-
-    return { provide: { api } }
   }
+
+  const api = $fetch.create({
+    headers,
+    async onResponseError({ response }) {
+      if (response.status !== 401 || response.headers.has('www-authenticate')) return
+
+      const returnTo = encodeURIComponent(router.currentRoute.value.fullPath)
+
+      await nuxtApp.runWithContext(() => navigateTo(`/auth/login?returnTo=${returnTo}`, { external: true }))
+    }
+  })
+
+  return { provide: { api } }
 })
