@@ -51,7 +51,8 @@ empty database and a freshly imported realm.
 | --- | --- |
 | Aspire dashboard | the login link `aspire run` prints, on `https://localhost:17089` |
 | Nuxt app | <http://localhost:3000> |
-| Keycloak | <http://localhost:8080>, realm `bff-demo`. Test user `marko`, password `marko` (Marko Petrović). Admin console user `admin`, with the generated password the dashboard shows as the `keycloak-password` parameter |
+| Keycloak test user | <http://localhost:8080/realms/bff-demo/account>, the account console of the `bff-demo` realm. User `marko`, password `marko` (Marko Petrović) |
+| Keycloak admin console | <http://localhost:8080>, the `master` realm. User `admin`, with the generated password the dashboard shows as the `keycloak-password` parameter. `marko` does not exist there |
 | API | <http://localhost:5014/hello>, the one public endpoint; `/openapi/v1.json` in development |
 
 The web and Keycloak ports are fixed, because Keycloak matches redirect URIs exactly and the issuer

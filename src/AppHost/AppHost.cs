@@ -30,6 +30,11 @@ var webClientSecret = builder.AddParameter(
     secret: true);
 
 // Plain HTTP, so the issuer is http://localhost:8080/realms/bff-demo.
+// The realm file lists only its own client scope, and its CreateDefaultClientScopes attribute has
+// Keycloak create the built-in ones too, attached to the built-in clients such as account-console.
+// A realm file that lists clientScopes without that attribute gets no built-in scopes at all. The
+// test user lists the realm's default role, which an import does not grant on its own: the account
+// console needs both.
 var keycloak = builder.AddKeycloak("keycloak", KeycloakPort)
     .WithoutHttpsCertificate()
     .WithRealmImport("./realms")
