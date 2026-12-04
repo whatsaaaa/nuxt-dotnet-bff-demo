@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
     redirect_uri: oidc.redirectUri,
     scope: oidc.scope,
     code_challenge: await client.calculatePKCECodeChallenge(codeVerifier),
-    code_challenge_method: 'S256', // RFC 7636, section 4.2
+    code_challenge_method: 'S256',
     state,
   })
 

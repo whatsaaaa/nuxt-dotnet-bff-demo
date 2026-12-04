@@ -132,13 +132,13 @@ The cookie holds an id; the tokens stay server-side.
 
 ### 3. Proxy
 
-- [ ] One catch-all route, `server/api/[...path].ts`, calling `proxyRequest`. `routeRules.proxy` is
+- [X] One catch-all route, `server/api/[...path].ts`, calling `proxyRequest`. `routeRules.proxy` is
       static config and cannot attach a per-user token.
-- [ ] Drop the browser's `Cookie` and `Authorization` headers.
-- [ ] Set `Authorization: Bearer …` from the session, plus the client IP and a trace id.
-- [ ] Allowlist path prefixes, so that `/api/**` cannot reach internal endpoints.
-- [ ] Take the upstream host from runtime config only.
-- [ ] Keep bodies streaming: never `readBody()` before proxying. Check request streaming in the
+- [X] Drop the browser's `Cookie` and `Authorization` headers.
+- [X] Set `Authorization: Bearer …` from the session, plus the client IP and a trace id.
+- [X] Allowlist path prefixes, so that `/api/**` cannot reach internal endpoints.
+- [X] Take the upstream host from runtime config only.
+- [X] Keep bodies streaming: never `readBody()` before proxying. Check request streaming in the
       installed h3 version.
 
 ### 4. Refresh
