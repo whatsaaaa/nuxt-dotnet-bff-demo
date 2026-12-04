@@ -2,7 +2,7 @@ import * as client from 'openid-client'
 import { SessionData, getSession, updateSession } from './session'
 import { logAuthFailure } from './log'
 
-const SLACK_MS = 60.000
+const SLACK_MS = 60_000
 const isFresh = (session: SessionData) => session.expiresAt - SLACK_MS > Date.now()
 const inFlight = new Map<string, Promise<SessionData | null | undefined>>()
 
