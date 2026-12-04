@@ -44,6 +44,23 @@ export async function createSession(tokens: Omit<SessionData, 'endsAt'>, maxAge:
   return id
 }
 
+export async function getSession(id: string): Promise<SessionData | null> {
+  const data = await store().getItem<SessionData>(`session:${id}`)
+
+  if (data && !(data.endsAt > Date.now())) {
+    await removeSession(id)
+    return null
+  }
+
+  return data
+}
+
+export async function updateSession(id: string, data: SessionData) {
+  const secondsLeft = Math.ceil((data.endsAt - Date.now()) / 1000)
+  if (!(secondsLeft > 0)) return removeSession(id)
+  await store().setItem(`session:${id}`, data, { ttl: secondsLeft })
+}
+
 export async function removeSession(id: string) {
   await store().removeItem(`session:${id}`)
 }
