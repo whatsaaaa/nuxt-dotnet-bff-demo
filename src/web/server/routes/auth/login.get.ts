@@ -1,5 +1,19 @@
 import * as client from 'openid-client'
 import { oidcConfig } from '~~/server/utils/oidc'
+import { saveLoginAttempt } from '~~/server/utils/session'
+
+function safeReturnTo(value: unknown): string {
+  if (typeof value !== 'string' || !value.startsWith('/')) return '/'
+  const base = 'https://localhost:3000'
+
+  try {
+    const url = new URL(value, base)
+    const path = url.pathname + url.search + url.hash
+    return url.origin === base && new URL(path, base).origin === base ? path : '/'
+  } catch {
+    return '/'
+  }
+}
 
 export default defineEventHandler(async (event) => {
   const { oidc } = useRuntimeConfig(event)
@@ -15,7 +29,12 @@ export default defineEventHandler(async (event) => {
   const state = client.randomState()
   const attemptId = crypto.randomUUID()
 
-  // TODO: save login attempt
+  await saveLoginAttempt(attemptId, {
+    codeVerifier,
+    state,
+    returnTo: safeReturnTo(getQuery(event).returnTo)
+  })
+
   setCookie(event, '__Host-login', attemptId, {
     httpOnly: true,
     secure: true,
