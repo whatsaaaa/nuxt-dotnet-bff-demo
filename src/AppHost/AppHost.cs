@@ -40,7 +40,7 @@ var keycloak = builder.AddKeycloak("keycloak", KeycloakPort)
     .WithRealmImport("./realms")
     .WithEnvironment("BFF_DEMO_WEB_CLIENT_SECRET", webClientSecret);
 
-var api = builder.AddProject<Projects.Api>("api")
+var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WithReference(appDb)
     .WaitFor(appDb);
 
