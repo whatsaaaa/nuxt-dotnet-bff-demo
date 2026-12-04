@@ -10,8 +10,10 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "ioredis": "^6.1.1",
     "nuxt": "^4.7.1",
     "openid-client": "^6.9.1",
+    "unstorage": "2.0.0-beta.0",
     "vue": "^3.5.46",
     "vue-router": "^5.5.3"
   },
