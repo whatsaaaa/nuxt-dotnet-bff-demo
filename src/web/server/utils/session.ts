@@ -1,5 +1,4 @@
 const LOGIN_TTL = 600
-const SESSION_TTL = 60 * 60 * 24 * 30
 
 export interface LoginAttempt {
   codeVerifier: string
@@ -11,7 +10,8 @@ export interface SessionData {
   accessToken: string
   refreshToken?: string
   idToken?: string
-  expiresAt: number
+  expiresAt: number, // when the access token expires (ms)
+  endsAt: number // when the session ends (ms)
 }
 
 const store = () => useStorage('sessions')
@@ -31,10 +31,19 @@ export async function takeLoginAttempt(id: string): Promise<LoginAttempt | null>
   return record && record.expiresAt > Date.now() ? record : null
 }
 
-export async function createSession(data: SessionData) {
-  const id = crypto.randomUUID()
+export async function createSession(tokens: Omit<SessionData, 'endsAt'>, maxAge: number) {
+  if (!Number.isInteger(maxAge) || maxAge <= 0) {
+    throw new Error('sessionMaxAge must be a whole number of seconds')
+  }
 
-  await store().setItem(`session:${id}`, data, { ttl: SESSION_TTL })
+  const id = crypto.randomUUID()
+  const data: SessionData = { ...tokens, endsAt: Date.now() + maxAge * 1000 }
+
+  await store().setItem(`session:${id}`, data, { ttl: maxAge })
 
   return id
+}
+
+export async function removeSession(id: string) {
+  await store().removeItem(`session:${id}`)
 }
