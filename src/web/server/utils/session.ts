@@ -47,3 +47,12 @@ export async function createSession(tokens: Omit<SessionData, 'endsAt'>, maxAge:
 export async function removeSession(id: string) {
   await store().removeItem(`session:${id}`)
 }
+
+export async function takeSession(id: string): Promise<SessionData | null> {
+  const key = `session:${id}`
+  const data = await store().getItem<SessionData>(key)
+
+  await store().removeItem(key)
+
+  return data
+}

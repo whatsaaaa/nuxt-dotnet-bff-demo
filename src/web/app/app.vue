@@ -20,6 +20,9 @@ useHead({
     <p>
       <a href="/auth/login">Sign in</a>
     </p>
+    <form method="post" action="/auth/logout">
+      <button type="submit">Sign out</button>
+    </form>
   </main>
 </template>
 

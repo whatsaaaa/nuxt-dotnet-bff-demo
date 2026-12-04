@@ -107,27 +107,27 @@ with one discovery call per process.
 - [X] Create the session under a new random id with the tokens and the access token's expiry, set
       the session cookie, and redirect to `returnTo`.
 - [X] The login cookie needs Lax: Strict withholds it on the redirect back from the provider.
-- [ ] Never reuse a pre-login session id (session fixation).
-- [ ] Behind a reverse proxy, build the callback URL from the configured public redirect URI, not
+- [X] Never reuse a pre-login session id (session fixation).
+- [X] Behind a reverse proxy, build the callback URL from the configured public redirect URI, not
       from the internal request URL.
-- [ ] Request `offline_access` only if the provider needs it for a refresh token.
-- [ ] On a failed callback, log the provider's error and show a fixed message. Never echo
+- [X] Request `offline_access` only if the provider needs it for a refresh token.
+- [X] On a failed callback, log the provider's error and show a fixed message. Never echo
       `error_description`.
-- [ ] Give the session the refresh token's maximum lifetime.
+- [X] Give the session the refresh token's maximum lifetime.
 
 ### 2. Session store
 
 The cookie holds an id; the tokens stay server-side.
 
-- [ ] Keep the tokens in Redis through Nitro's storage layer, keyed by session id.
-- [ ] The `__Host-session` cookie: HttpOnly, Secure, no `Domain`, `SameSite=Lax`.
-- [ ] Do not seal the tokens into the cookie (as nuxt-auth-utils or Nuxt 4.6's `useSession` do): the
+- [X] Keep the tokens in Redis through Nitro's storage layer, keyed by session id.
+- [X] The `__Host-session` cookie: HttpOnly, Secure, no `Domain`, `SameSite=Lax`.
+- [X] Do not seal the tokens into the cookie (as nuxt-auth-utils or Nuxt 4.6's `useSession` do): the
       cookie limit is 4096 bytes, a refresh during SSR writes a `Set-Cookie` that Nuxt does not pass
       back to the browser, and parallel requests race to rewrite the cookie. With a server-side
       store the cookie never changes after login, and logout is one delete.
-- [ ] If you use [nuxt-auth-utils](https://github.com/Atinux/nuxt-auth-utils) to manage the cookie,
+- [X] If you use [nuxt-auth-utils](https://github.com/Atinux/nuxt-auth-utils) to manage the cookie,
       put only the session id in its server-only `secure` field.
-- [ ] Logout: delete the session, clear the cookie, then send the browser to the provider's
+- [X] Logout: delete the session, clear the cookie, then send the browser to the provider's
       end-session endpoint.
 
 ### 3. Proxy
