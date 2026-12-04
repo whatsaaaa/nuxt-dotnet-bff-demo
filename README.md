@@ -107,13 +107,13 @@ with one discovery call per process.
 - [X] Create the session under a new random id with the tokens and the access token's expiry, set
       the session cookie, and redirect to `returnTo`.
 - [X] The login cookie needs Lax: Strict withholds it on the redirect back from the provider.
-- [ ] Never reuse a pre-login session id (session fixation).
-- [ ] Behind a reverse proxy, build the callback URL from the configured public redirect URI, not
+- [X] Never reuse a pre-login session id (session fixation).
+- [X] Behind a reverse proxy, build the callback URL from the configured public redirect URI, not
       from the internal request URL.
-- [ ] Request `offline_access` only if the provider needs it for a refresh token.
-- [ ] On a failed callback, log the provider's error and show a fixed message. Never echo
+- [X] Request `offline_access` only if the provider needs it for a refresh token.
+- [X] On a failed callback, log the provider's error and show a fixed message. Never echo
       `error_description`.
-- [ ] Give the session the refresh token's maximum lifetime.
+- [X] Give the session the refresh token's maximum lifetime.
 
 ### 2. Session store
 
