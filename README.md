@@ -143,11 +143,11 @@ The cookie holds an id; the tokens stay server-side.
 
 ### 4. Refresh
 
-- [ ] Refresh before forwarding, single-flight: check `exp` with about a minute of slack, refresh at
+- [X] Refresh before forwarding, single-flight: check `exp` with about a minute of slack, refresh at
       the token endpoint under a per-session lock, then proxy.
-- [ ] The lock is an in-process promise on one instance, and a Redis lock on several.
+- [X] The lock is an in-process promise on one instance, and a Redis lock on several.
 - [ ] Retry-on-401 is a fallback only.
-- [ ] The provider rotates refresh tokens, so a lost race shows up as a dead refresh token.
+- [X] The provider rotates refresh tokens, so a lost race shows up as a dead refresh token.
 
 ### 5. CSRF and SSR
 
