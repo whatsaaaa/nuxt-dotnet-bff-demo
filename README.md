@@ -30,7 +30,7 @@ complex to operate.
 
 You need:
 
-- the .NET 10 SDK
+- the .NET 11 SDK
 - the Aspire CLI 13.6: `dotnet tool install -g Aspire.Cli --version 13.6.3`
 - Node.js 22.22.3, 24.15.0 or 26 and later (what Nuxt 4.7 needs), and pnpm 11
 - Docker, or another container runtime Aspire supports
