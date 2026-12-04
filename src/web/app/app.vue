@@ -3,6 +3,8 @@ useHead({
   title: 'Nuxt BFF demo',
   htmlAttrs: { lang: 'en' },
 })
+
+fetch('/api/v1/hello')
 </script>
 
 <template>

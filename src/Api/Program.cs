@@ -18,7 +18,9 @@ if (app.Environment.IsDevelopment())
 
 app.MapDefaultEndpoints();
 
-app.MapGet("/hello", () => new Hello("Hello from the .NET API", DateTimeOffset.UtcNow))
+var v1 = app.MapGroup("/v1");
+
+v1.MapGet("/hello", () => new Hello("Hello from the .NET API", DateTimeOffset.UtcNow))
     .WithName("GetHello");
 
 app.Run();
