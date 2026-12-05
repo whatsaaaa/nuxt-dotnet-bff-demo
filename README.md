@@ -170,7 +170,38 @@ The cookie holds an id; the tokens stay server-side.
 - [ ] Partition ASP.NET Core's rate limiter by user identity: the API sees one client IP (the Nuxt
       server), and its counters live in memory per instance.
 
-### 7. Later, as it grows
+### 7. Frontend auth state
+
+The browser never decides who is signed in; it asks the Nuxt server.
+
+- [ ] At login, keep a small user profile in the session from the ID token's claims (`sub`, `name`,
+      `preferred_username`, `email`), never the tokens. openid-client's `tokens.claims()` returns
+      them, already validated during the code exchange.
+- [ ] Call the UserInfo endpoint only for claims the ID token lacks
+      ([RFC 10017 section 6.1.2.4](https://www.rfc-editor.org/rfc/rfc10017.html#section-6.1.2.4)).
+- [ ] Expose one "check session" endpoint, such as `GET /auth/me`, that returns that profile and
+      when the session ends ([RFC 10017 section 6.1.1](https://www.rfc-editor.org/rfc/rfc10017.html#section-6.1.1),
+      steps B and I, and [section 6.1.2.1](https://www.rfc-editor.org/rfc/rfc10017.html#section-6.1.2.1)).
+      Duende BFF's `/bff/user` and nuxt-auth-utils' `useUserSession()` follow the same pattern.
+- [ ] For a visitor without a session, return `{ user: null }` with status 200, not 401: if your
+      `$api` wrapper turns a 401 into a login redirect, a 401 here bounces every anonymous visitor
+      to the identity provider. Duende has the same switch, `AnonymousSessionResponse.Response200`.
+- [ ] `GET /auth/me` reads the session without refreshing tokens, sends `Cache-Control: no-store`,
+      never returns tokens, and can require the same CSRF header as `/api/**`, as Duende's user
+      endpoint does.
+- [ ] A `useAuth()` composable over `useState`, filled once during SSR through a fetch that forwards
+      the cookie: the client hydrates already knowing, and a signed-in user never sees a flash of
+      "Sign in". It exposes `user`, a computed `loggedIn` and `refresh()`.
+- [ ] Sign in and sign out stay full navigations, a link to `/auth/login?returnTo=...` and the
+      logout form POST, so each ends in a page load that resets the state.
+- [ ] A route middleware sends signed-out users on protected pages to `/auth/login?returnTo=...`.
+- [ ] The state is a UI hint, never a security decision: hiding a button or showing by role protects
+      nothing, the proxy's 401 and the API's checks do. No user in localStorage or a persisted
+      store, and no token decoding in the browser.
+- [ ] Keep it fresh: the next API call's 401 is the backstop, and re-check `/auth/me` when the tab
+      becomes visible again.
+
+### 8. Later, as it grows
 
 - [ ] An edge reverse proxy with per-IP limits.
 - [ ] Per-IP limits on the Nuxt login and callback routes. nuxt-security's default global limiter
@@ -182,6 +213,8 @@ The cookie holds an id; the tokens stay server-side.
       upgrade hook checks the session cookie.
 - [ ] Nuxt 5 moves to Nitro v3 and h3 v2: server code written against `nuxt/server` (4.6 and later)
       needs less rewriting.
+- [ ] OpenID Connect Back-Channel Logout, so a sign-out at the identity provider deletes the
+      server-side session.
 
 ### Where the pattern is weaker than it looks
 
@@ -203,6 +236,12 @@ The cookie holds an id; the tokens stay server-side.
 - [nuxt-auth-utils](https://github.com/Atinux/nuxt-auth-utils)
 - [ASP.NET Core rate limiting](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit)
 - [crossws proxy](https://h3-crossws.pages.dev/guide/proxy)
+- [Duende BFF: the user endpoint](https://docs.duendesoftware.com/bff/fundamentals/session/management/user/)
+- [Duende BFF: back-channel logout](https://docs.duendesoftware.com/bff/fundamentals/session/management/back-channel-logout/)
+- [OpenID Connect Core 1.0: standard claims and UserInfo](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims)
+- [OpenID Connect Back-Channel Logout 1.0](https://openid.net/specs/openid-connect-backchannel-1_0.html)
+- [Nuxt: `useState`](https://nuxt.com/docs/4.x/api/composables/use-state)
+- [Nuxt: `useRequestFetch`](https://nuxt.com/docs/4.x/api/composables/use-request-fetch)
 
 ## License
 
