@@ -105,7 +105,7 @@ export async function readSession(id: string): Promise<SessionData | null> {
   return data
 }
 
-export async function updateSession(id: string, data: SessionData): Promise<boolean> {
+export async function writeSession(id: string, data: SessionData): Promise<boolean> {
   const key = `session:${id}`
 
   if (!isId(id) || hasEnded(key)) return false
