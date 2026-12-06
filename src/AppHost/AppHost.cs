@@ -40,9 +40,11 @@ var keycloak = builder.AddKeycloak("keycloak", KeycloakPort)
     .WithRealmImport("./realms")
     .WithEnvironment("BFF_DEMO_WEB_CLIENT_SECRET", webClientSecret);
 
+// The API accepts only tokens issued to the Nuxt server's client: Keycloak puts the client id in azp.
 var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WithReference(appDb)
-    .WaitFor(appDb);
+    .WaitFor(appDb)
+    .WithEnvironment("Auth__AuthorizedParties__0", WebClientId);
 
 var webUrl = $"http://localhost:{WebPort}";
 
