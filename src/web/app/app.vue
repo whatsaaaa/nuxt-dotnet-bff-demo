@@ -4,28 +4,26 @@ useHead({
   htmlAttrs: { lang: 'en' },
 })
 
-const { data: hello } = await useApi('/api/v1/hello')
+const route = useRoute()
+const {user, loggedIn } = useAuth()
 </script>
 
 <template>
-  <main>
-    <NuxtRouteAnnouncer />
-    <h1>Nuxt BFF demo - {{ useAuth().user.value?.name }}</h1>
-    <p>
-      A Backend-for-Frontend: this Nuxt server signs you in with Keycloak, keeps your tokens
-      server-side and calls the .NET API on your behalf. Your browser only ever holds a session
-      cookie.
-    </p>
-    <p>
-      Sign-in works. The page does not know yet whether you are signed in, so it shows both Sign in
-      and Sign out: that is stage 7 of the exercise in the README.
-    </p>
-    <p>
-      <a href="/auth/login">Sign in</a>
-    </p>
-    <form method="post" action="/auth/logout">
+  <header>
+    <nav>
+      <NuxtLink to="/">Home</NuxtLink>
+      <NuxtLink to="/account">Account</NuxtLink>
+    </nav>
+    <form v-if="loggedIn" method="post" action="/auth/logout">
+      <span>{{ user?.name ?? user?.preferred_username }}</span>
       <button type="submit">Sign out</button>
     </form>
+    <a v-else :href="loginUrl(route.fullPath)">Sign in</a>
+  </header>
+
+  <main>
+    <NuxtRouteAnnouncer />
+    <NuxtPage />
   </main>
 </template>
 
@@ -40,10 +38,33 @@ body {
   margin: 0;
 }
 
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+header nav {
+  display: flex;
+  gap: 1rem;
+}
+
+header form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0;
+}
+
 main {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 4rem 1rem;
+  padding: 3rem 1rem;
 }
 
 h1 {
