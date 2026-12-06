@@ -1,4 +1,4 @@
-const MAX_KEYS = 50_00
+const MAX_KEYS = 50_000
 
 interface RateWindow {
   count: number
