@@ -132,8 +132,8 @@ The cookie holds an id; the tokens stay server-side.
 
 ### 3. Proxy
 
-- [X] One catch-all route, `server/api/[...path].ts`, calling `proxyRequest`. `routeRules.proxy` is
-      static config and cannot attach a per-user token.
+- [X] One catch-all route, `server/api/[...].ts`, that fetches the API and hands the response to
+      h3's `sendProxy`. `routeRules.proxy` is static config and cannot attach a per-user token.
 - [X] Drop the browser's `Cookie` and `Authorization` headers.
 - [X] Set `Authorization: Bearer …` from the session, plus the client IP and a trace id.
 - [X] Allowlist path prefixes, so that `/api/**` cannot reach internal endpoints.
@@ -157,8 +157,9 @@ The cookie holds an id; the tokens stay server-side.
       external link as logged out.
 - [X] During SSR the session cookie reaches the proxy route only through `useFetch` or
       `useRequestFetch`; a bare `$fetch` does not forward it.
-- [X] Build one `$api` wrapper on `useRequestFetch` that also adds the CSRF header, and use no raw
-      `$fetch` for API calls.
+- [X] Build one `$api` wrapper, a `$fetch.create` in `app/plugins/api.ts`, that adds the CSRF
+      header and during SSR forwards the page request's cookie, `Accept-Language` and client
+      address. Use no raw `$fetch` for API calls.
 
 ### 6. The API trusts nothing
 
