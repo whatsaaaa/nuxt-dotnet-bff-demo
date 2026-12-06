@@ -82,6 +82,7 @@ environment variables: `apiBaseUrl`, `redis.url`, and `oidc.issuer`, `oidc.clien
 | `aspire.config.json` | points `aspire run` at the AppHost |
 | `src/AppHost` | the Aspire AppHost: every resource and how they connect |
 | `src/AppHost/realms` | the Keycloak realm import |
+| `src/AppHost/themes/whatsaaaa` | the Keycloak theme the login pages use: Keycloak's own pages in the Whatsaaaa design system, CSS only |
 | `src/ServiceDefaults` | Aspire's service defaults: telemetry, health checks, service discovery |
 | `src/Api` | the ASP.NET Core minimal API, with the `appdb` PostgreSQL connection |
 | `src/web` | the Nuxt 4 app, server-rendered |

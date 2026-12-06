@@ -38,6 +38,8 @@ var webClientSecret = builder.AddParameter(
 var keycloak = builder.AddKeycloak("keycloak", KeycloakPort)
     .WithoutHttpsCertificate()
     .WithRealmImport("./realms")
+    // The login pages' theme, CSS on Keycloak's own (themes/whatsaaaa); the realm file selects it.
+    .WithBindMount("./themes/whatsaaaa", "/opt/keycloak/themes/whatsaaaa", isReadOnly: true)
     .WithEnvironment("BFF_DEMO_WEB_CLIENT_SECRET", webClientSecret);
 
 // The API accepts only tokens issued to the Nuxt server's client: Keycloak puts the client id in azp.

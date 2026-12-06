@@ -2,6 +2,7 @@
   "realm": "bff-demo",
   "displayName": "BFF demo (local development only)",
   "enabled": true,
+  "loginTheme": "whatsaaaa",
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,

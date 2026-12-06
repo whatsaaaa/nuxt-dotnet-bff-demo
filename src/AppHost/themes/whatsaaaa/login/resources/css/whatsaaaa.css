@@ -1,0 +1,574 @@
+/*
+ * The Whatsaaaa design system on keycloak.v2, Keycloak's login theme on PatternFly 5.
+ *
+ * It loads after PatternFly, keycloak.v2's own stylesheet and the design system's tokens, fonts
+ * and icons (theme.properties lists the order), and changes no markup. PatternFly's variables
+ * take the design system's roles and measures, so every page of the login flow draws in them.
+ * Where PatternFly draws a part another way than the design system's spec, as its fields and
+ * buttons, whose edges are pseudo-elements, the rules after that draw it as the spec says:
+ * the card (specs/card), the fields (specs/input), the buttons (specs/button) and the messages
+ * (specs/alert).
+ *
+ * Light and dark follow the system. The tokens switch by themselves; Keycloak marks the page
+ * pf-v5-theme-dark for PatternFly at the same moment, and only the mark of the header, an image
+ * for one theme, reads that class. Every color is a role or a component token.
+ */
+
+/* PatternFly's globals, on the roles and measures */
+
+:root {
+  --pf-v5-global--FontFamily--text: var(--ws-font-family-sans);
+  --pf-v5-global--FontFamily--text--vf: var(--ws-font-family-sans);
+  --pf-v5-global--FontFamily--heading: var(--ws-font-family-mono);
+  --pf-v5-global--FontFamily--heading--vf: var(--ws-font-family-mono);
+  --pf-v5-global--FontFamily--monospace: var(--ws-font-family-mono);
+  --pf-v5-global--FontFamily--monospace--vf: var(--ws-font-family-mono);
+  --pf-v5-global--BackgroundColor--100: var(--ws-color-surface);
+  --pf-v5-global--BackgroundColor--150: var(--ws-color-surface);
+  --pf-v5-global--BackgroundColor--200: var(--ws-color-bg);
+  --pf-v5-global--BackgroundColor--300: var(--ws-color-surface);
+  --pf-v5-global--BackgroundColor--400: var(--ws-color-raised);
+  --pf-v5-global--BackgroundColor--light-100: var(--ws-color-surface);
+  --pf-v5-global--BackgroundColor--light-200: var(--ws-color-bg);
+  --pf-v5-global--BackgroundColor--light-300: var(--ws-color-bg);
+  --pf-v5-global--Color--100: var(--ws-color-text);
+  --pf-v5-global--Color--200: var(--ws-color-text-secondary);
+  --pf-v5-global--BorderColor--100: var(--ws-color-border);
+  --pf-v5-global--BorderColor--200: var(--ws-color-field-border);
+  --pf-v5-global--BorderColor--300: var(--ws-color-field-border);
+  --pf-v5-global--BorderColor--400: var(--ws-color-field-border);
+  --pf-v5-global--icon--Color--light: var(--ws-color-text-secondary);
+  --pf-v5-global--icon--Color--dark: var(--ws-color-text);
+  --pf-v5-global--primary-color--100: var(--ws-color-interactive);
+  --pf-v5-global--primary-color--200: var(--ws-color-interactive-hover);
+  --pf-v5-global--active-color--100: var(--ws-color-interactive);
+  --pf-v5-global--link--Color: var(--ws-color-interactive);
+  --pf-v5-global--link--Color--hover: var(--ws-color-interactive-hover);
+  --pf-v5-global--link--Color--visited: var(--ws-color-interactive);
+  --pf-v5-global--disabled-color--100: var(--ws-color-text-faint);
+  --pf-v5-global--disabled-color--200: var(--ws-color-raised);
+  --pf-v5-global--disabled-color--300: var(--ws-color-raised);
+  --pf-v5-global--success-color--100: var(--ws-color-tip);
+  --pf-v5-global--success-color--200: var(--ws-color-tip-text);
+  --pf-v5-global--info-color--100: var(--ws-color-note);
+  --pf-v5-global--info-color--200: var(--ws-color-note-text);
+  --pf-v5-global--warning-color--100: var(--ws-color-warning);
+  --pf-v5-global--warning-color--200: var(--ws-color-warning-text);
+  --pf-v5-global--danger-color--100: var(--ws-color-danger);
+  --pf-v5-global--danger-color--200: var(--ws-color-danger-text);
+  --pf-v5-global--BorderRadius--sm: var(--ws-radius-md);
+  --pf-v5-global--BorderWidth--sm: var(--ws-border-width-thin);
+  --pf-v5-global--BorderWidth--md: var(--ws-border-width-medium);
+  --pf-v5-global--BorderWidth--lg: var(--ws-border-width-thick);
+}
+
+/* The page: the page color, in place of keycloak.v2's background picture */
+
+.login-pf body {
+  background: var(--ws-color-bg);
+  color: var(--ws-color-text);
+}
+
+/* The layout: one column, the gutter of a phone at every width */
+
+.pf-v5-c-login {
+  --pf-v5-c-login--PaddingTop: var(--ws-space-24);
+  --pf-v5-c-login--PaddingBottom: var(--ws-space-24);
+  --pf-v5-c-login__container--MaxWidth: calc(28rem + 2 * var(--ws-space-16));
+  --pf-v5-c-login__container--xl--MaxWidth: calc(28rem + 2 * var(--ws-space-16));
+  --pf-v5-c-login__container--PaddingLeft: var(--ws-space-16);
+  --pf-v5-c-login__container--PaddingRight: var(--ws-space-16);
+  --pf-v5-c-login__header--PaddingLeft: 0;
+  --pf-v5-c-login__header--PaddingRight: 0;
+  --pf-v5-c-login__header--xl--MarginTop: 0;
+  --pf-v5-c-login__header--c-brand--MarginBottom: 0;
+  --pf-v5-c-login__header--c-brand--xl--MarginBottom: 0;
+  --pf-v5-c-login__footer--PaddingLeft: 0;
+  --pf-v5-c-login__footer--PaddingRight: 0;
+  --pf-v5-c-login__main--MarginBottom: 0;
+}
+
+.pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: var(--ws-space-16);
+}
+
+/* The header: the mark and the realm's name, above the card and on its edge */
+
+.pf-v5-c-login__header {
+  margin-block-end: var(--ws-space-16);
+  color: var(--ws-color-text);
+}
+
+#kc-header-wrapper {
+  /* keycloak.v2 sets this element's color to this variable, with !important */
+  --pf-v5-global--Color--light-100: var(--ws-color-text);
+
+  display: flex;
+  align-items: center;
+  gap: var(--ws-space-6);
+  font: var(--ws-text-h4);
+  letter-spacing: var(--ws-text-h4-letter-spacing);
+  text-align: start;
+  text-transform: none;
+}
+
+/* At 32 px the mark's pixels start 6 px inside its box on each side: pulled out by that much,
+   they start on the card's edge, and with the gap they stand 12 px from the name. */
+#kc-header-wrapper::before {
+  flex: none;
+  width: var(--ws-space-32);
+  height: var(--ws-space-32);
+  margin-inline-start: calc(-1 * var(--ws-space-6));
+  background: url('../design-system/img/mark-on-light.svg') center / contain no-repeat;
+  content: '';
+}
+
+.pf-v5-theme-dark #kc-header-wrapper::before {
+  background-image: url('../design-system/img/mark-on-dark.svg');
+}
+
+/* The card: the surface in an edge of the border color, no shadow, a header over its body */
+
+.pf-v5-c-login__main {
+  --pf-v5-c-login__main--BackgroundColor: var(--ws-color-surface);
+  --pf-v5-c-login__main--BoxShadow: none;
+  --pf-v5-c-login__main-header--PaddingTop: var(--ws-space-16);
+  --pf-v5-c-login__main-header--PaddingBottom: var(--ws-space-16);
+  --pf-v5-c-login__main-header--PaddingLeft: var(--ws-space-20);
+  --pf-v5-c-login__main-header--PaddingRight: var(--ws-space-20);
+  --pf-v5-c-login__main-header--md--PaddingLeft: var(--ws-space-20);
+  --pf-v5-c-login__main-header--md--PaddingRight: var(--ws-space-20);
+  --pf-v5-c-login__main-body--PaddingBottom: var(--ws-space-20);
+  --pf-v5-c-login__main-body--PaddingLeft: var(--ws-space-20);
+  --pf-v5-c-login__main-body--PaddingRight: var(--ws-space-20);
+  --pf-v5-c-login__main-body--md--PaddingLeft: var(--ws-space-20);
+  --pf-v5-c-login__main-body--md--PaddingRight: var(--ws-space-20);
+  --pf-v5-c-login__main-footer-band--BorderTopColor: var(--ws-color-border);
+
+  border: var(--ws-border-width-thin) solid var(--ws-color-border);
+  border-radius: var(--ws-radius-lg);
+  color: var(--ws-color-text);
+}
+
+.pf-v5-c-login__main-header {
+  border-block-start: 0;
+  border-block-end: var(--ws-border-width-thin) solid var(--ws-color-border);
+}
+
+.pf-v5-c-login__main-body {
+  padding-block-start: var(--ws-space-20);
+}
+
+#kc-page-title {
+  font: var(--ws-text-h3);
+  letter-spacing: var(--ws-text-h3-letter-spacing);
+}
+
+/* A line of instruction over a form, as on the logout page, which Keycloak's base theme draws
+   without a margin of its own */
+.pf-v5-c-login__main-body .instruction:not(:last-child) {
+  margin-block-end: var(--ws-space-20);
+}
+
+/* The form: a label over each field, in the voice of a label */
+
+.pf-v5-c-form {
+  --pf-v5-c-form--GridGap: var(--ws-space-20);
+  --pf-v5-c-form__label-text--FontWeight: var(--ws-font-weight-regular);
+  --pf-v5-c-form__label-required--Color: var(--ws-field-required-text-rest);
+  --pf-v5-c-form__helper-text--MarginTop--base: var(--ws-space-4);
+}
+
+/* The help under the password is there even when it has nothing to say. */
+.pf-v5-c-form__helper-text:not(:has(.pf-v5-c-helper-text__item)) {
+  display: none;
+}
+
+/* The label's line is its own, so it stands 4 px over the field, as the error stands under it. */
+.pf-v5-c-form__group-label,
+.pf-v5-c-form__label {
+  color: var(--ws-field-label-text-rest);
+  font: var(--ws-text-label);
+}
+
+/* A field: an edge in the field border, the control height, the value in Inter.
+   PatternFly draws the edge of a field as pseudo-elements, and only its lower side; the spec's
+   edge is a real border on every side, which forced colors keep. */
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--ws-field-bg-rest);
+  --pf-v5-c-form-control--Color: var(--ws-field-text-rest);
+  --pf-v5-c-form-control--FontSize: var(--ws-text-body-font-size);
+  --pf-v5-c-form-control--LineHeight: var(--ws-font-line-height-normal);
+  --pf-v5-c-form-control--PaddingTop: 0;
+  --pf-v5-c-form-control--PaddingBottom: 0;
+  --pf-v5-c-form-control--inset--base: var(--ws-space-12);
+  --pf-v5-c-form-control--m-error--PaddingRight: calc(
+    var(--ws-space-12) - (var(--ws-control-border-width-invalid) - var(--ws-control-border-width-rest))
+  );
+  --pf-v5-c-form-control--m-readonly--BackgroundColor: var(--ws-field-bg-rest);
+  --pf-v5-c-form-control--m-disabled--BackgroundColor: var(--ws-field-bg-rest);
+  --pf-v5-c-form-control--m-disabled--Color: var(--ws-field-text-disabled);
+
+  height: var(--ws-control-height-md);
+  align-items: stretch;
+  border: var(--ws-control-border-width-rest) solid var(--ws-field-border-rest);
+  border-radius: var(--ws-control-radius);
+  font-family: var(--ws-font-family-sans);
+}
+
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  content: none;
+}
+
+/* The error says itself under the field, with its icon; the field has no icon of its own. */
+.pf-v5-c-form-control:has(> input) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pf-v5-c-form-control__utilities:has(> .pf-v5-c-form-control__icon.pf-m-status) {
+  display: none;
+}
+
+.pf-v5-c-form-control:hover {
+  border-color: var(--ws-field-border-hover);
+}
+
+/* The focus ring is the root's, around the edge; the edge keeps its color at rest. */
+.pf-v5-c-form-control:focus-within {
+  border-color: var(--ws-field-border-rest);
+  outline: var(--ws-border-width-medium) solid var(--ws-color-interactive);
+  outline-offset: 3px;
+}
+
+.pf-v5-c-form-control > :is(input, select, textarea):focus {
+  outline: 0;
+}
+
+/* In an error the edge is wider, and the value keeps its place: the padding gives up as much. */
+.pf-v5-c-form-control.pf-m-error {
+  --pf-v5-c-form-control--inset--base: calc(
+    var(--ws-space-12) - (var(--ws-control-border-width-invalid) - var(--ws-control-border-width-rest))
+  );
+
+  border-color: var(--ws-field-border-invalid);
+  border-width: var(--ws-control-border-width-invalid);
+}
+
+.pf-v5-c-form-control.pf-m-disabled {
+  border-color: var(--ws-field-border-disabled);
+}
+
+/* The error under a field: its icon and its words, in the error's colors */
+
+.pf-v5-c-helper-text {
+  --pf-v5-c-helper-text--FontSize: var(--ws-text-body-sm-font-size);
+  --pf-v5-c-helper-text__item-text--Color: var(--ws-field-help-text-rest);
+  --pf-v5-c-helper-text__item-text--m-error--Color: var(--ws-field-error-text-rest);
+
+  font-family: var(--ws-font-family-sans);
+  line-height: var(--ws-text-body-sm-line-height);
+}
+
+.pf-v5-c-helper-text__item.pf-m-error {
+  align-items: flex-start;
+  gap: var(--ws-space-6);
+  font-weight: var(--ws-field-error-font-weight);
+}
+
+.pf-v5-c-helper-text__item.pf-m-error::before {
+  flex: none;
+  width: var(--ws-size-icon);
+  height: var(--ws-size-icon);
+  margin-block-start: calc((1lh - var(--ws-size-icon)) / 2);
+  background: var(--ws-field-error-icon-rest);
+  content: '';
+  mask: var(--ws-icon-danger) center / contain no-repeat;
+}
+
+/* Buttons: a mono label in semibold, the control height, a real edge */
+
+.pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: var(--ws-control-radius);
+  --pf-v5-c-button--FontSize: var(--ws-text-label-font-size);
+  --pf-v5-c-button--FontWeight: var(--ws-font-weight-semibold);
+  --pf-v5-c-button--LineHeight: var(--ws-text-label-line-height);
+  --pf-v5-c-button--PaddingTop: 0;
+  --pf-v5-c-button--PaddingBottom: 0;
+  --pf-v5-c-button--PaddingLeft: var(--ws-space-20);
+  --pf-v5-c-button--PaddingRight: var(--ws-space-20);
+
+  font-family: var(--ws-font-family-mono);
+}
+
+.pf-v5-c-button::after {
+  content: none;
+}
+
+/* The focus ring: the interactive color, 3 px outside the control */
+.pf-v5-c-button:focus-visible {
+  outline: var(--ws-border-width-medium) solid var(--ws-color-interactive);
+  outline-offset: 3px;
+}
+
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary, .pf-m-danger) {
+  display: inline-flex;
+  min-height: var(--ws-control-height-md);
+  align-items: center;
+  justify-content: center;
+  gap: var(--ws-control-gap-md);
+  border: var(--ws-control-border-width-rest) solid transparent;
+}
+
+.pf-v5-c-button.pf-m-block {
+  display: flex;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-v5-c-button,
+  .pf-v5-c-form-control,
+  .pf-v5-c-input-group {
+    transition-duration: var(--ws-motion-duration-fast);
+    transition-property: background-color, border-color, color;
+    transition-timing-function: var(--ws-motion-easing-standard);
+  }
+}
+
+/* PatternFly changes a primary button's fill on focus too; the spec only adds the ring. */
+.pf-v5-c-button.pf-m-primary,
+.pf-v5-c-button.pf-m-primary:focus {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--ws-button-primary-bg-rest);
+  --pf-v5-c-button--m-primary--Color: var(--ws-button-primary-text-rest);
+
+  border-color: var(--pf-v5-c-button--m-primary--BackgroundColor);
+}
+
+.pf-v5-c-button.pf-m-primary:hover {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--ws-button-primary-bg-hover);
+}
+
+.pf-v5-c-button.pf-m-primary:active {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--ws-button-primary-bg-active);
+}
+
+.pf-v5-c-button:is(.pf-m-secondary, .pf-m-tertiary) {
+  border-color: var(--ws-button-secondary-border-rest);
+  background-color: transparent;
+  color: var(--ws-button-secondary-text-rest);
+}
+
+.pf-v5-c-button:is(.pf-m-secondary, .pf-m-tertiary):hover {
+  border-color: var(--ws-button-secondary-border-hover);
+  background-color: var(--ws-button-secondary-bg-hover);
+}
+
+.pf-v5-c-button:is(.pf-m-secondary, .pf-m-tertiary):active {
+  border-color: var(--ws-button-secondary-border-active);
+  background-color: var(--ws-button-secondary-bg-active);
+}
+
+.pf-v5-c-button.pf-m-danger {
+  border-color: var(--ws-button-danger-border-rest);
+  background-color: transparent;
+  color: var(--ws-button-danger-text-rest);
+}
+
+.pf-v5-c-button.pf-m-danger:hover {
+  background-color: var(--ws-button-danger-bg-hover);
+}
+
+.pf-v5-c-button.pf-m-danger:active {
+  background-color: var(--ws-button-danger-bg-active);
+}
+
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary, .pf-m-danger):is(
+    :disabled,
+    .pf-m-disabled,
+    .pf-m-aria-disabled
+  ) {
+  border-color: var(--ws-button-border-disabled);
+  background-color: transparent;
+  color: var(--ws-button-text-disabled);
+}
+
+/* A field with a button in it, as the password and its show button: the group is the field, and
+   the button sits where the spec puts a trailing icon, 12 px from the edge. */
+
+.pf-v5-c-input-group:has(.pf-v5-c-form-control) {
+  height: var(--ws-control-height-md);
+  border: var(--ws-control-border-width-rest) solid var(--ws-field-border-rest);
+  border-radius: var(--ws-control-radius);
+  background-color: var(--ws-field-bg-rest);
+}
+
+.pf-v5-c-input-group:has(.pf-v5-c-form-control) > .pf-v5-c-input-group__item {
+  margin: 0;
+  border: 0;
+}
+
+.pf-v5-c-input-group:has(.pf-v5-c-form-control):hover {
+  border-color: var(--ws-field-border-hover);
+}
+
+.pf-v5-c-input-group:has(.pf-v5-c-form-control > input:focus) {
+  border-color: var(--ws-field-border-rest);
+  outline: var(--ws-border-width-medium) solid var(--ws-color-interactive);
+  outline-offset: 3px;
+}
+
+/* The error's edge holds while the field has the focus. */
+.pf-v5-c-input-group:has(.pf-v5-c-form-control.pf-m-error > input) {
+  border-color: var(--ws-field-border-invalid);
+  border-width: var(--ws-control-border-width-invalid);
+}
+
+.pf-v5-c-input-group .pf-v5-c-form-control {
+  --pf-v5-c-form-control--PaddingRight: 0;
+  --pf-v5-c-form-control--m-error--PaddingRight: 0;
+
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  outline: 0;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control {
+  /* the inner corner of the field's edge, so its ring follows the edge */
+  --pf-v5-c-button--BorderRadius: 0 calc(var(--ws-control-radius) - var(--ws-control-border-width-rest))
+    calc(var(--ws-control-radius) - var(--ws-control-border-width-rest)) 0;
+  --pf-v5-c-button--PaddingLeft: var(--ws-control-gap-md);
+  --pf-v5-c-button--PaddingRight: var(--ws-space-12);
+  --pf-v5-c-button--FontSize: var(--ws-control-icon-size-md);
+  --pf-v5-c-button--LineHeight: 1;
+  --pf-v5-c-button--m-control--BackgroundColor: transparent;
+  --pf-v5-c-button--m-control--hover--BackgroundColor: transparent;
+  --pf-v5-c-button--m-control--focus--BackgroundColor: transparent;
+  --pf-v5-c-button--m-control--active--BackgroundColor: transparent;
+  --pf-v5-c-button--m-control--Color: var(--ws-field-icon-rest);
+  --pf-v5-c-button--m-control--hover--Color: var(--ws-field-text-rest);
+  --pf-v5-c-button--m-control--focus--Color: var(--ws-field-text-rest);
+  --pf-v5-c-button--m-control--active--Color: var(--ws-field-text-rest);
+
+  display: flex;
+  height: 100%;
+  align-items: center;
+  border: 0;
+}
+
+/* The icon's box is the spec's 16 px, so the value ends 36 px from the edge. */
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control > i {
+  display: flex;
+  width: var(--ws-control-icon-size-md);
+  justify-content: center;
+}
+
+/* A control inside a field's edge draws its ring inside itself, so the edge does not cut it. */
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control:focus-visible {
+  outline-offset: calc(-1 * var(--ws-border-width-medium));
+}
+
+/* A checkbox, as "Remember me" */
+
+.pf-v5-c-check {
+  --pf-v5-c-check__label--Color: var(--ws-choice-label-text-rest);
+  --pf-v5-c-check__label--FontSize: var(--ws-text-body-sm-font-size);
+}
+
+.pf-v5-c-check__input {
+  width: var(--ws-size-check);
+  height: var(--ws-size-check);
+  accent-color: var(--ws-color-interactive);
+}
+
+.pf-v5-c-check__input:focus-visible {
+  outline: var(--ws-border-width-medium) solid var(--ws-color-interactive);
+  outline-offset: 3px;
+}
+
+/* A link, as "Forgot password?" */
+
+.login-pf a:focus-visible {
+  border-radius: var(--ws-radius-sm);
+  outline: var(--ws-border-width-medium) solid var(--ws-color-interactive);
+  outline-offset: 3px;
+}
+
+/* A message of the page: the tint of its status, a bar at its start, its title and icon in the
+   status's text color, as the alert spec draws it. The icons are the design system's masks in
+   place of Font Awesome's. */
+
+.pf-v5-c-alert {
+  --pf-v5-c-alert--BoxShadow: none;
+  --pf-v5-c-alert--BorderTopWidth: 0;
+  --pf-v5-c-alert--PaddingTop: var(--ws-space-14);
+  --pf-v5-c-alert--PaddingBottom: var(--ws-space-14);
+  --pf-v5-c-alert--PaddingLeft: var(--ws-space-16);
+  --pf-v5-c-alert--PaddingRight: var(--ws-space-16);
+  --pf-v5-c-alert__icon--MarginRight: var(--ws-space-8);
+  --pf-v5-c-alert__icon--MarginTop: calc(
+    (var(--ws-text-label-line-height) * var(--ws-text-label-font-size) - var(--ws-size-icon)) / 2
+  );
+  --pf-v5-c-alert__title--FontWeight: var(--ws-font-weight-semibold);
+  --pf-v5-c-alert--m-success--BorderTopColor: var(--ws-status-success-border-rest);
+  --pf-v5-c-alert--m-success__icon--Color: var(--ws-status-success-text-rest);
+  --pf-v5-c-alert--m-success__title--Color: var(--ws-status-success-text-rest);
+  --pf-v5-c-alert--m-inline--m-success--BackgroundColor: var(--ws-status-success-bg-rest);
+  --pf-v5-c-alert--m-info--BorderTopColor: var(--ws-status-info-border-rest);
+  --pf-v5-c-alert--m-info__icon--Color: var(--ws-status-info-text-rest);
+  --pf-v5-c-alert--m-info__title--Color: var(--ws-status-info-text-rest);
+  --pf-v5-c-alert--m-inline--m-info--BackgroundColor: var(--ws-status-info-bg-rest);
+  --pf-v5-c-alert--m-warning--BorderTopColor: var(--ws-status-warning-border-rest);
+  --pf-v5-c-alert--m-warning__icon--Color: var(--ws-status-warning-text-rest);
+  --pf-v5-c-alert--m-warning__title--Color: var(--ws-status-warning-text-rest);
+  --pf-v5-c-alert--m-inline--m-warning--BackgroundColor: var(--ws-status-warning-bg-rest);
+  --pf-v5-c-alert--m-danger--BorderTopColor: var(--ws-status-danger-border-rest);
+  --pf-v5-c-alert--m-danger__icon--Color: var(--ws-status-danger-text-rest);
+  --pf-v5-c-alert--m-danger__title--Color: var(--ws-status-danger-text-rest);
+  --pf-v5-c-alert--m-inline--m-danger--BackgroundColor: var(--ws-status-danger-bg-rest);
+
+  border-inline-start: var(--ws-border-width-thick) solid var(--pf-v5-c-alert--BorderTopColor);
+  border-radius: 0 var(--ws-radius-lg) var(--ws-radius-lg) 0;
+  color: var(--ws-color-text);
+}
+
+.pf-v5-c-alert__title {
+  font-family: var(--ws-text-label-font-family);
+  font-size: var(--ws-text-label-font-size);
+  line-height: var(--ws-text-label-line-height);
+}
+
+.pf-v5-c-alert__icon > [class*='fa-'] {
+  display: block;
+  width: var(--ws-size-icon);
+  height: var(--ws-size-icon);
+  background: currentcolor;
+  mask: var(--ws-icon-note) center / contain no-repeat;
+}
+
+.pf-v5-c-alert__icon > [class*='fa-']::before {
+  content: none;
+}
+
+.pf-v5-c-alert.pf-m-success .pf-v5-c-alert__icon > [class*='fa-'] {
+  mask-image: var(--ws-icon-tip);
+}
+
+.pf-v5-c-alert.pf-m-warning .pf-v5-c-alert__icon > [class*='fa-'] {
+  mask-image: var(--ws-icon-warning);
+}
+
+.pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon > [class*='fa-'] {
+  mask-image: var(--ws-icon-danger);
+}
+
+/* In forced colors the browser paints a mask's fill in the page's color: an icon takes the
+   system's color of the text it stands with. */
+@media (forced-colors: active) {
+  .pf-v5-c-alert__icon > [class*='fa-'],
+  .pf-v5-c-helper-text__item.pf-m-error::before {
+    background: CanvasText;
+  }
+}
