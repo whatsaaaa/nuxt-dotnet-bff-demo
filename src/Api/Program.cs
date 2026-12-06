@@ -23,13 +23,18 @@ builder.Services
         options.MapInboundClaims = false;
         options.TokenValidationParameters.ValidAlgorithms = new[] { "RS256" };
         options.TokenValidationParameters.ClockSkew = TimeSpan.FromSeconds(30);
-        options.RequireHttpsMetadata = false;
+        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
     });
+
+var authorizedParties = config.GetSection("Auth:AuthorizedParties").Get<string[]>()
+    ?? throw new InvalidOperationException("Auth:AuthorizedParties is not configured");
 
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(
         new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
+            .RequireClaim("sub")
+            .RequireClaim("azp", authorizedParties)
             .Build());
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
