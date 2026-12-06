@@ -53,7 +53,7 @@ empty database and a freshly imported realm.
 | Nuxt app | <http://localhost:3000> |
 | Keycloak test user | <http://localhost:8080/realms/bff-demo/account>, the account console of the `bff-demo` realm. User `marko`, password `marko` (Marko Petrović) |
 | Keycloak admin console | <http://localhost:8080>, the `master` realm. User `admin`, with the generated password the dashboard shows as the `keycloak-password` parameter. `marko` does not exist there |
-| API | <http://localhost:5014/hello>, the one public endpoint; `/openapi/v1.json` in development |
+| API | <http://localhost:5014>, on loopback, for the Nuxt server. `/v1/hello` and `/openapi/v1.json` (development only) need a token; only `/health` is anonymous |
 
 The web and Keycloak ports are fixed, because Keycloak matches redirect URIs exactly and the issuer
 URL must stay stable. Both stay on plain HTTP on localhost, as does Redis.
@@ -165,7 +165,10 @@ The cookie holds an id; the tokens stay server-side.
 - [X] Validate every JWT against the identity provider's issuer, audience and signing keys, with
       RFC 8725's checks, the algorithm included.
 - [X] Authorize every endpoint as if the proxy did not exist.
-- [ ] Listen on the private network only, with CORS off.
+- [X] Listen on the private network only, with CORS off. In development Aspire binds the API to
+      loopback. The `api` resource has no external HTTP endpoint, so an Aspire publish keeps it
+      internal too. Any other deployment must put it on an internal network. CORS is off: the API
+      registers no CORS policy.
 - [X] Handle forwarded headers.
 - [X] Partition ASP.NET Core's rate limiter by user identity: the API sees one client IP (the Nuxt
       server), and its counters live in memory per instance.
