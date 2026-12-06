@@ -1,5 +1,4 @@
 import * as client from 'openid-client'
-import { SessionUser } from '~~/shared/types/auth'
 
 const PROFILE_CLAIMS = ['name', 'preferred_username', 'email'] as const
 
