@@ -1,4 +1,5 @@
 import * as client from 'openid-client'
+import { readSession } from './session'
 
 const SLACK = 60_000
 const isFresh = (session: SessionData) => session.expiresAt - SLACK > Date.now()
@@ -14,7 +15,7 @@ type NeedsRefresh = (session: SessionData) => boolean
 const inFlight = new Map<string, Promise<SessionData | null>>()
 
 export async function sessionWithFreshToken(id: string): Promise<SessionData | null> {
-  const session = await getSession(id)
+  const session = await readSession(id)
 
   if (!session || isFresh(session)) return session
 
@@ -25,7 +26,7 @@ export async function sessionWithFreshToken(id: string): Promise<SessionData | n
 // removed signing key): refresh once, but only while the session still holds the rejected token,
 // so that parallel requests rejected with the same token refresh once.
 export async function sessionAfterRejectedToken(id: string, rejected: string): Promise<SessionData | null> {
-  const session = await getSession(id)
+  const session = await readSession(id)
 
   if (!session || session.accessToken !== rejected) return session
 
@@ -50,7 +51,7 @@ async function refresh(id: string, needsRefresh: NeedsRefresh): Promise<SessionD
   const deadline = Date.now() + LOCK_TTL
 
   for (;;) {
-    const session = await getSession(id)
+    const session = await readSession(id)
 
     if (!session || !needsRefresh(session)) return session
 
@@ -78,7 +79,7 @@ async function refresh(id: string, needsRefresh: NeedsRefresh): Promise<SessionD
 
 async function refreshHoldingLock(id: string, needsRefresh: NeedsRefresh): Promise<SessionData | null> {
   // Read again under the lock: another instance may have refreshed since the last read.
-  const session = await getSession(id)
+  const session = await readSession(id)
 
   if (!session || !needsRefresh(session)) return session
 

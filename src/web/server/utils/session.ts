@@ -12,6 +12,7 @@ export interface SessionData {
   idToken?: string
   expiresAt: number, // when the access token expires (ms)
   endsAt: number // when the session ends (ms)
+  user?: SessionUser
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
@@ -89,7 +90,7 @@ export async function createSession(tokens: Omit<SessionData, 'endsAt'>, maxAge:
   return id
 }
 
-export async function getSession(id: string): Promise<SessionData | null> {
+export async function readSession(id: string): Promise<SessionData | null> {
   const key = `session:${id}`
 
   if (!isId(id) || hasEnded(key)) return null

@@ -6,6 +6,7 @@ export default defineEventHandler((event) => {
   const path = queryStart === -1 ? event.path : event.path.slice(0, queryStart)
 
   if (path !== '/auth' && !path.startsWith('/auth/')) return
+  if (path === '/auth/me') return
 
   const { authRateLimit, trustedProxyHops } = useRuntimeConfig(event)
   const key = rateLimitKey(clientAddress(event, trustedProxyHops))
