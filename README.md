@@ -6,9 +6,9 @@
 
 Backend-for-Frontend demo: a Nuxt 4 server in front of a .NET API, run with .NET Aspire
 
-This repository is the wiring for a hand-written exercise. Everything runs, but the BFF itself
-(login, session, proxy, refresh, CSRF, and the API's token checks) is not written yet: the
-[exercise plan](#the-exercise) below is the checklist for writing it.
+This repository is a hand-written exercise. The BFF is written through stage 6 of the
+[exercise plan](#the-exercise) below: login, session, proxy, refresh, CSRF, and the API's token
+checks. The frontend auth state (stage 7) and the later stages are still to do.
 
 ## The architecture
 
