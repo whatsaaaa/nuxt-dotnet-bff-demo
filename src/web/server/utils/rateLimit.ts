@@ -2,10 +2,10 @@ const MAX_KEYS = 50_000
 
 interface RateWindow {
   count: number
-  resetAt: number // ms
+  resetAt: number // milliseconds
 }
-
 const windows = new Map<string, RateWindow>()
+
 
 export function rateLimitKey(address: string): string {
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address)
@@ -23,18 +23,22 @@ export function rateLimitKey(address: string): string {
 
 export function takeRequest(key: string, limit: number, windowSeconds: number, now = Date.now()) {
   let current = windows.get(key)
+
   if (!current || current.resetAt <= now) {
+    windows.delete(key)
+
     if (windows.size >= MAX_KEYS) {
       for (const [k, w] of windows) {
         if (w.resetAt <= now) windows.delete(k)
       }
     }
 
-    if (windows.size >= MAX_KEYS && !current) return { allowed: false, retryAfter: windowSeconds }
+    if (windows.size >= MAX_KEYS) windows.delete(windows.keys().next().value!)
 
     current = { count: 0, resetAt: now + windowSeconds * 1000 }
     windows.set(key, current)
   }
+
   current.count += 1
 
   return { allowed: current.count <= limit, retryAfter: Math.ceil((current.resetAt - now) / 1000) }
