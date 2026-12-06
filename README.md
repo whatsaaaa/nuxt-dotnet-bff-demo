@@ -208,7 +208,8 @@ The browser never decides who is signed in; it asks the Nuxt server.
       (150 requests per 5 minutes per IP, in memory) will trip once all API traffic flows through
       `/api/**`.
 - [ ] Cache anonymous GETs in Nitro, and never per-user responses under a shared key.
-- [ ] A second Nuxt instance: the Redis refresh lock and a shared session store.
+- [ ] A second Nuxt instance: the session store and the refresh lock already live in Redis, but the
+      single-use login attempt and the no-write-after-logout rule are still in-process claims.
 - [ ] WebSockets and SignalR do not pass through `proxyRequest`: they need a crossws proxy whose
       upgrade hook checks the session cookie.
 - [ ] Nuxt 5 moves to Nitro v3 and h3 v2: server code written against `nuxt/server` (4.6 and later)
