@@ -162,12 +162,12 @@ The cookie holds an id; the tokens stay server-side.
 
 ### 6. The API trusts nothing
 
-- [ ] Validate every JWT against the identity provider's issuer, audience and signing keys, with
+- [X] Validate every JWT against the identity provider's issuer, audience and signing keys, with
       RFC 8725's checks, the algorithm included.
-- [ ] Authorize every endpoint as if the proxy did not exist.
+- [X] Authorize every endpoint as if the proxy did not exist.
 - [ ] Listen on the private network only, with CORS off.
-- [ ] Handle forwarded headers.
-- [ ] Partition ASP.NET Core's rate limiter by user identity: the API sees one client IP (the Nuxt
+- [X] Handle forwarded headers.
+- [X] Partition ASP.NET Core's rate limiter by user identity: the API sees one client IP (the Nuxt
       server), and its counters live in memory per instance.
 
 ### 7. Frontend auth state
