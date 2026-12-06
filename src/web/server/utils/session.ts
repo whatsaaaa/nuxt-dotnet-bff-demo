@@ -90,7 +90,7 @@ export async function createSession(tokens: Omit<SessionData, 'endsAt'>, maxAge:
   return id
 }
 
-export async function getSession(id: string): Promise<SessionData | null> {
+export async function readSession(id: string): Promise<SessionData | null> {
   const key = `session:${id}`
 
   if (!isId(id) || hasEnded(key)) return null
