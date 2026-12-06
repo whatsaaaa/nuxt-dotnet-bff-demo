@@ -10,7 +10,7 @@ const { data: hello } = await useApi('/api/v1/hello')
 <template>
   <main>
     <NuxtRouteAnnouncer />
-    <h1>Nuxt BFF demo - {{ hello?.subject }}</h1>
+    <h1>Nuxt BFF demo - {{ useAuth().user.value?.name }}</h1>
     <p>
       A Backend-for-Frontend: this Nuxt server signs you in with Keycloak, keeps your tokens
       server-side and calls the .NET API on your behalf. Your browser only ever holds a session

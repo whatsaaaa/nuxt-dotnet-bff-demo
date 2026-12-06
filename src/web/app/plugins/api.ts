@@ -19,9 +19,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     async onResponseError({ response }) {
       if (response.status !== 401 || response.headers.has('www-authenticate')) return
 
-      const returnTo = encodeURIComponent(router.currentRoute.value.fullPath)
+      const returnTo = router.currentRoute.value.fullPath
 
-      await nuxtApp.runWithContext(() => navigateTo(`/auth/login?returnTo=${returnTo}`, { external: true }))
+      await nuxtApp.runWithContext(() => navigateTo(loginUrl(returnTo), { external: true }))
     }
   })
 
