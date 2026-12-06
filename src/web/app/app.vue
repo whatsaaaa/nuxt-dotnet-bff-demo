@@ -1,6 +1,6 @@
 <script setup lang="ts">
 useHead({
-  title: 'Nuxt BFF demo',
+  titleTemplate: (title) => (title ? `${title} | Nuxt BFF demo` : 'Nuxt BFF demo'),
   htmlAttrs: { lang: 'en' },
 })
 

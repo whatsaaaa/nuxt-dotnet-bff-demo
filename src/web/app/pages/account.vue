@@ -1,5 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ auth: true })
+useHead({ title: 'Account' })
 
 const { user, endsAt } = useAuth()
 const { data: hello } = await useApi('/api/v1/hello')
