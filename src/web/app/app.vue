@@ -12,12 +12,13 @@ const { data: hello } = await useApi('/api/v1/hello')
     <NuxtRouteAnnouncer />
     <h1>Nuxt BFF demo - {{ hello?.subject }}</h1>
     <p>
-      A Backend-for-Frontend: this Nuxt server will sign you in with Keycloak, keep your tokens
-      server-side and call the .NET API on your behalf. Your browser only ever holds a session
+      A Backend-for-Frontend: this Nuxt server signs you in with Keycloak, keeps your tokens
+      server-side and calls the .NET API on your behalf. Your browser only ever holds a session
       cookie.
     </p>
     <p>
-      Sign-in is not built yet. Writing it is the first stage of the exercise in the README.
+      Sign-in works. The page does not know yet whether you are signed in, so it shows both Sign in
+      and Sign out: that is stage 7 of the exercise in the README.
     </p>
     <p>
       <a href="/auth/login">Sign in</a>

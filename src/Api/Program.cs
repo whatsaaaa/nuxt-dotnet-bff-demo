@@ -60,7 +60,7 @@ builder.Services.AddRateLimiter(options =>
 
         if (subject is null)
         {
-            return RateLimitPartition.GetNoLimiter("anonymus");
+            return RateLimitPartition.GetNoLimiter("anonymous");
         }
 
         return RateLimitPartition.GetFixedWindowLimiter(subject, _ => new FixedWindowRateLimiterOptions

@@ -1,4 +1,4 @@
-import { sessionWithFreshToken } from "../utils/refresh"
+import { sessionAfterRejectedToken, sessionWithFreshToken } from "../utils/refresh"
 
 const ALLOWED_PREFIXES = ['/v1']
 const METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']
@@ -14,6 +14,12 @@ const REQUEST_HEADERS = [
 ]
 const BODY_HEADERS = ['content-type', 'content-length', 'content-encoding']
 const DROPPED_RESPONSE_HEADERS = ['set-cookie', 'connection', 'keep-alive', 'transfer-encoding', 'upgrade']
+// Only a request without a body can be sent twice: a streamed body is gone after the first send.
+const RETRYABLE_METHODS = ['GET', 'HEAD']
+
+// The API refused the token itself (expired, bad signature), not the request.
+const rejectsToken = (response: Response) =>
+  response.status === 401 && /^\s*Bearer\b.*\berror="invalid_token"/i.test(response.headers.get('www-authenticate') ?? '')
 
 function upstreamUrl(path: string, apiBase: string): URL | null {
   if (!path.startsWith('/api')) return null
@@ -47,7 +53,7 @@ export default defineEventHandler(async (event) => {
   const sessionId = getCookie(event, '__Host-session')
   const session = sessionId ? await sessionWithFreshToken(sessionId) : null
 
-  if (!session) {
+  if (!sessionId || !session) {
     if (sessionId) deleteCookie(event, '__Host-session', { secure: true, path: '/' })
 
     throw createError({ status: 401, statusText: 'Not signed in' })
@@ -73,8 +79,28 @@ export default defineEventHandler(async (event) => {
 
   headers.set('traceparent', `00-${hex()}-${hex().slice(0, 16)}-01`)
 
+  const init: RequestInit & { duplex?: 'half' } = { method: event.method, headers, body, duplex: body ? 'half' : undefined, redirect: 'manual' }
+  const forward = () => fetch(target, init).catch((error) => {
+    throw createError({ status: 502, statusText: 'Bad Gateway', cause: error })
+  })
+
+  let response = await forward()
+
+  // Retry-on-401 is a fallback only: the refresh before forwarding is the normal path. A second 401
+  // passes through unchanged.
+  if (RETRYABLE_METHODS.includes(event.method) && rejectsToken(response)) {
+    const renewed = await sessionAfterRejectedToken(sessionId, session.accessToken)
+
+    if (renewed && renewed.accessToken !== session.accessToken) {
+      await response.body?.cancel()
+      headers.set('authorization', `Bearer ${renewed.accessToken}`)
+      response = await forward()
+    }
+  }
+
+  // sendProxy copies the upstream response, which was already fetched above.
   return sendProxy(event, target.href, {
-    fetchOptions: { method: event.method, headers, body, duplex: body ? 'half' : undefined, redirect: 'manual' },
+    fetch: async () => response,
     onResponse(_event, response) {
       for (const name of DROPPED_RESPONSE_HEADERS) {
         removeResponseHeader(event, name)

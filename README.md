@@ -6,9 +6,9 @@
 
 Backend-for-Frontend demo: a Nuxt 4 server in front of a .NET API, run with .NET Aspire
 
-This repository is the wiring for a hand-written exercise. Everything runs, but the BFF itself
-(login, session, proxy, refresh, CSRF, and the API's token checks) is not written yet: the
-[exercise plan](#the-exercise) below is the checklist for writing it.
+This repository is a hand-written exercise. The BFF is written through stage 6 of the
+[exercise plan](#the-exercise) below: login, session, proxy, refresh, CSRF, and the API's token
+checks. The frontend auth state (stage 7) and the later stages are still to do.
 
 ## The architecture
 
@@ -53,7 +53,7 @@ empty database and a freshly imported realm.
 | Nuxt app | <http://localhost:3000> |
 | Keycloak test user | <http://localhost:8080/realms/bff-demo/account>, the account console of the `bff-demo` realm. User `marko`, password `marko` (Marko Petrović) |
 | Keycloak admin console | <http://localhost:8080>, the `master` realm. User `admin`, with the generated password the dashboard shows as the `keycloak-password` parameter. `marko` does not exist there |
-| API | <http://localhost:5014/hello>, the one public endpoint; `/openapi/v1.json` in development |
+| API | <http://localhost:5014>, on loopback, for the Nuxt server. `/v1/hello` and `/openapi/v1.json` (development only) need a token; only `/health` is anonymous |
 
 The web and Keycloak ports are fixed, because Keycloak matches redirect URIs exactly and the issuer
 URL must stay stable. Both stay on plain HTTP on localhost, as does Redis.
@@ -132,8 +132,8 @@ The cookie holds an id; the tokens stay server-side.
 
 ### 3. Proxy
 
-- [X] One catch-all route, `server/api/[...path].ts`, calling `proxyRequest`. `routeRules.proxy` is
-      static config and cannot attach a per-user token.
+- [X] One catch-all route, `server/api/[...].ts`, that fetches the API and hands the response to
+      h3's `sendProxy`. `routeRules.proxy` is static config and cannot attach a per-user token.
 - [X] Drop the browser's `Cookie` and `Authorization` headers.
 - [X] Set `Authorization: Bearer …` from the session, plus the client IP and a trace id.
 - [X] Allowlist path prefixes, so that `/api/**` cannot reach internal endpoints.
@@ -146,7 +146,7 @@ The cookie holds an id; the tokens stay server-side.
 - [X] Refresh before forwarding, single-flight: check `exp` with about a minute of slack, refresh at
       the token endpoint under a per-session lock, then proxy.
 - [X] The lock is an in-process promise on one instance, and a Redis lock on several.
-- [ ] Retry-on-401 is a fallback only.
+- [X] Retry-on-401 is a fallback only.
 - [X] The provider rotates refresh tokens, so a lost race shows up as a dead refresh token.
 
 ### 5. CSRF and SSR
@@ -157,15 +157,19 @@ The cookie holds an id; the tokens stay server-side.
       external link as logged out.
 - [X] During SSR the session cookie reaches the proxy route only through `useFetch` or
       `useRequestFetch`; a bare `$fetch` does not forward it.
-- [X] Build one `$api` wrapper on `useRequestFetch` that also adds the CSRF header, and use no raw
-      `$fetch` for API calls.
+- [X] Build one `$api` wrapper, a `$fetch.create` in `app/plugins/api.ts`, that adds the CSRF
+      header and during SSR forwards the page request's cookie, `Accept-Language` and client
+      address. Use no raw `$fetch` for API calls.
 
 ### 6. The API trusts nothing
 
 - [X] Validate every JWT against the identity provider's issuer, audience and signing keys, with
       RFC 8725's checks, the algorithm included.
 - [X] Authorize every endpoint as if the proxy did not exist.
-- [ ] Listen on the private network only, with CORS off.
+- [X] Listen on the private network only, with CORS off. In development Aspire binds the API to
+      loopback. The `api` resource has no external HTTP endpoint, so an Aspire publish keeps it
+      internal too. Any other deployment must put it on an internal network. CORS is off: the API
+      registers no CORS policy.
 - [X] Handle forwarded headers.
 - [X] Partition ASP.NET Core's rate limiter by user identity: the API sees one client IP (the Nuxt
       server), and its counters live in memory per instance.
@@ -208,7 +212,8 @@ The browser never decides who is signed in; it asks the Nuxt server.
       (150 requests per 5 minutes per IP, in memory) will trip once all API traffic flows through
       `/api/**`.
 - [ ] Cache anonymous GETs in Nitro, and never per-user responses under a shared key.
-- [ ] A second Nuxt instance: the Redis refresh lock and a shared session store.
+- [ ] A second Nuxt instance: the session store and the refresh lock already live in Redis, but the
+      single-use login attempt and the no-write-after-logout rule are still in-process claims.
 - [ ] WebSockets and SignalR do not pass through `proxyRequest`: they need a crossws proxy whose
       upgrade hook checks the session cookie.
 - [ ] Nuxt 5 moves to Nitro v3 and h3 v2: server code written against `nuxt/server` (4.6 and later)

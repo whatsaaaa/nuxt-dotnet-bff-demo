@@ -46,6 +46,9 @@ export default defineEventHandler(async (event) => {
           description: error?.error_description,
           code: error?.code,
           message: error?.message,
+          // openid-client wraps the real reason (such as a state mismatch) as its cause.
+          cause: error?.cause?.message,
+          causeCode: error?.cause?.code,
         })
         throw createError({ status: 400, statusText: 'Login failed' })
       })

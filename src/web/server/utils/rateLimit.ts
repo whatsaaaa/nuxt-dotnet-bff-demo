@@ -27,9 +27,13 @@ export function takeRequest(key: string, limit: number, windowSeconds: number, n
   if (!current || current.resetAt <= now) {
     windows.delete(key)
 
+    // The map is in resetAt order: every window has the same length, and a renewed key is deleted
+    // above and inserted again at the end below. So the purge can stop at the first window that has
+    // not expired. Keep both true when changing this function.
     if (windows.size >= MAX_KEYS) {
       for (const [k, w] of windows) {
-        if (w.resetAt <= now) windows.delete(k)
+        if (w.resetAt > now) break
+        windows.delete(k)
       }
     }
 

@@ -17,12 +17,11 @@ function safeReturnTo(value: unknown): string {
 
 export default defineEventHandler(async (event) => {
   const { oidc } = useRuntimeConfig(event)
-  const config = await oidcConfig(oidc)?.catch((err) => {
-    console.log('Error: ', err)
+  const config = await oidcConfig(oidc).catch((error) => {
+    logAuthFailure('OIDC login failed', 'discovery failed', { code: error?.code, message: error?.message })
+    setResponseHeader(event, 'Cache-Control', 'no-store')
     throw createError({ status: 503, statusText: 'Identity provider unavailable' })
   })
-
-  if (config == undefined) throw createError({ status: 503, statusText: 'Identity config not found' })
 
   // PKCE verifier
   const codeVerifier = client.randomPKCECodeVerifier()
