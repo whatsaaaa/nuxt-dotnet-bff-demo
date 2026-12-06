@@ -49,9 +49,28 @@ header {
   padding: 1rem;
 }
 
+a {
+  color: LinkText;
+}
+
 header nav {
   display: flex;
   gap: 1rem;
+}
+
+header nav a {
+  text-decoration: none;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 2px;
+}
+
+header nav a:hover,
+header nav a[aria-current='page'] {
+  text-decoration-line: underline;
+}
+
+header nav a[aria-current='page'] {
+  color: inherit;
 }
 
 header form {
