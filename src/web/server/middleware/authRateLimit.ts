@@ -6,6 +6,8 @@ export default defineEventHandler((event) => {
   const path = queryStart === -1 ? event.path : event.path.slice(0, queryStart)
 
   if (path !== '/auth' && !path.startsWith('/auth/')) return
+  // /auth/me only reads the session and runs on every page render, where SSR's in-process requests
+  // all share the client address 'unknown'. Counting it would spend the login budget site-wide.
   if (path === '/auth/me') return
 
   const { authRateLimit, trustedProxyHops } = useRuntimeConfig(event)

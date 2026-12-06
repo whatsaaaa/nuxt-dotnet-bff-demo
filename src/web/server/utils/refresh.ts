@@ -127,7 +127,7 @@ async function refreshHoldingLock(id: string, needsRefresh: NeedsRefresh): Promi
     expiresAt: Date.now() + (tokens.expires_in ?? 0) * 1000,
   }
 
-  if (!(await updateSession(id, renewed))) {
+  if (!(await writeSession(id, renewed))) {
     if (renewed.refreshToken) {
       await client
         .tokenRevocation(config, renewed.refreshToken, { token_type_hint: 'refresh_token' })
