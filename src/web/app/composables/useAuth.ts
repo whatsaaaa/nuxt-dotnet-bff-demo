@@ -8,6 +8,8 @@ export function useAuth() {
 
   async function refresh() {
     try {
+      // Accept JSON, so an error comes back as JSON. Otherwise, during SSR, Nuxt renders its HTML
+      // error page in-process, which runs the auth plugin and this call again, and the page hangs.
       state.value = await nuxtApp.$api<AuthMe>('/auth/me', { headers: { accept: 'application/json' } })
     } catch (error: any) {
       console.error('Session check failed', error?.statusCode ?? error?.message)

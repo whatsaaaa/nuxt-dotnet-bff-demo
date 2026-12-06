@@ -2,6 +2,8 @@ import { readSession } from "~~/server/utils/session"
 
 export default defineEventHandler(async (event): Promise<AuthMe> => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
+  // Checked here, not by path in server/middleware/csrf.ts: the router also serves this handler at
+  // /auth/me/, which an exact path match would miss.
   requireCsrfHeader(event)
 
   const sessionId = getCookie(event, '__Host-session')
