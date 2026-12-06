@@ -1,73 +1,75 @@
 import * as client from 'openid-client'
-import { createSession, removeSession, takeLoginAttempt } from '~~/server/utils/session'
 
-function logFailure(reason: string, fields: Record<string, unknown> = {}) {
-  const line: Record<string, string> = { reason }
-
-  for (const [name, value] of Object.entries(fields)) {
-    if (typeof value === 'string') line[name] = value.replace(/[^\x20-\x7E]/g, '?').slice(0, 200)
-
-    console.error('OIDC callback failed', line)
-  }
-}
+const FAILED = 'OIDC callback failed'
 
 export default defineEventHandler(async (event) => {
-  const { oidc, sessionMaxAge } = useRuntimeConfig(event)
-  const config = await oidcConfig(oidc)
+  setResponseHeader(event, 'Cache-Control', 'no-store')
 
-  const attemptId = getCookie(event, '__Host-login')
-  const attempt = attemptId ? await takeLoginAttempt(attemptId) : null
-
-  deleteCookie(event, '__Host-login', { secure: true, path: '/' })
-
-  const query = getQuery(event)
-
-  if (query.error !== undefined) {
-    logFailure('provider returned error', {
-      error: query.error,
-      description: query.error_description,
-      attempt: attempt ? 'found' : 'missing'
+  try {
+    const { oidc, sessionMaxAge } = useRuntimeConfig(event)
+    const config = await oidcConfig(oidc).catch((error) => {
+      logAuthFailure(FAILED, 'discovery failed', { code: error?.code, message: error?.message })
+      throw createError({ status: 503, statusText: 'Identity provider unavailable' })
     })
-  }
 
-  if (!attempt) {
-    logFailure('no valid login attempt')
-    throw createError({ status: 400, statusText: 'Login expired, start again' })
-  }
+    const attemptId = getCookie(event, '__Host-login')
+    const attempt = attemptId ? await takeLoginAttempt(attemptId) : null
+    deleteCookie(event, '__Host-login', { secure: true, path: '/' })
 
-  const currentUrl = new URL(oidc.redirectUri)
-  currentUrl.search = getRequestURL(event).search
+    const query = getQuery(event)
 
-  const tokens = await client.authorizationCodeGrant(config, currentUrl, {
-    pkceCodeVerifier: attempt.codeVerifier,
-    expectedState: attempt.state
-  }).catch((error) => {
-    logFailure('code exchange failed', {
-      error: error?.error,
-      description: error?.error_description,
-      code: error?.code,
-      message: error?.message,
+    if (query.error !== undefined) {
+      logAuthFailure(FAILED, 'provider returned an error', {
+        error: query.error,
+        description: query.error_description,
+        attempt: attempt ? 'found' : 'missing',
+      })
+      throw createError({ status: 400, statusText: 'Login failed' })
+    }
+
+    if (!attempt) {
+      logAuthFailure(FAILED, 'no valid login attempt')
+      throw createError({ status: 400, statusText: 'Login expired, start again' })
+    }
+
+    const currentUrl = new URL(oidc.redirectUri)
+    currentUrl.search = getRequestURL(event).search
+
+    const tokens = await client
+      .authorizationCodeGrant(config, currentUrl, {
+        pkceCodeVerifier: attempt.codeVerifier,
+        expectedState: attempt.state,
+      })
+      .catch((error) => {
+        logAuthFailure(FAILED, 'code exchange failed', {
+          error: error?.error,
+          description: error?.error_description,
+          code: error?.code,
+          message: error?.message,
+        })
+        throw createError({ status: 400, statusText: 'Login failed' })
+      })
+
+    const previousId = getCookie(event, '__Host-session')
+    if (previousId) await removeSession(previousId)
+
+    const sessionId = await createSession({
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      idToken: tokens.id_token,
+      expiresAt: Date.now() + (tokens.expires_in ?? 0) * 1000,
+    }, sessionMaxAge)
+
+    setCookie(event, '__Host-session', sessionId, {
+      httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: sessionMaxAge,
     })
-    throw createError({ status: 400, statusText: 'Login failed' })
-  })
 
-  const previousId = getCookie(event, '__Host-session')
-  if (previousId) await removeSession(previousId)
+    return await sendRedirect(event, attempt.returnTo, 302)
+  } catch (error: any) {
+    if (isError(error)) throw error
 
-  const sessionId = await createSession({
-    accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token,
-    idToken: tokens.id_token,
-    expiresAt: Date.now() + (tokens.expires_in ?? 0) * 1000,
-  }, sessionMaxAge)
+    logAuthFailure(FAILED, 'unexpected error', { name: error?.name, code: error?.code, message: error?.message })
 
-  setCookie(event, '__Host-session', sessionId, {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: sessionMaxAge
-  })
-
-  return sendRedirect(event, attempt.returnTo, 302)
+    throw createError({ status: 500, statusText: 'Login failed' })
+  }
 })
