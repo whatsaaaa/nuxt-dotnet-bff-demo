@@ -12,6 +12,7 @@ export interface SessionData {
   idToken?: string
   expiresAt: number, // when the access token expires (ms)
   endsAt: number // when the session ends (ms)
+  user?: SessionUser
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/

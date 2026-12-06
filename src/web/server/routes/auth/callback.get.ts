@@ -1,4 +1,5 @@
 import * as client from 'openid-client'
+import { userProfile } from '~~/server/utils/profile'
 
 const FAILED = 'OIDC callback failed'
 
@@ -39,6 +40,7 @@ export default defineEventHandler(async (event) => {
       .authorizationCodeGrant(config, currentUrl, {
         pkceCodeVerifier: attempt.codeVerifier,
         expectedState: attempt.state,
+        idTokenExpected: true
       })
       .catch((error) => {
         logAuthFailure(FAILED, 'code exchange failed', {
@@ -53,7 +55,10 @@ export default defineEventHandler(async (event) => {
         throw createError({ status: 400, statusText: 'Login failed' })
       })
 
+    const user = await userProfile(config, tokens)
+
     const previousId = getCookie(event, '__Host-session')
+
     if (previousId) await removeSession(previousId)
 
     const sessionId = await createSession({
@@ -61,6 +66,7 @@ export default defineEventHandler(async (event) => {
       refreshToken: tokens.refresh_token,
       idToken: tokens.id_token,
       expiresAt: Date.now() + (tokens.expires_in ?? 0) * 1000,
+      user
     }, sessionMaxAge)
 
     setCookie(event, '__Host-session', sessionId, {
