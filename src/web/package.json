@@ -21,7 +21,7 @@
   "packageManager": "pnpm@11.27.0",
   "devDependencies": {
     "@nuxt/devtools": "^4.3.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.0",
     "vue-tsc": "^3.4.0"
   }
 }
